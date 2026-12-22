@@ -57,6 +57,23 @@ class Stems(unittest.TestCase):
         with mock.patch.dict("os.environ", {"HF_HOME": str(self.dir / "hf")}), mock.patch("huggingface_hub.constants.HF_HUB_CACHE", str(self.dir / "hf")), mock.patch("huggingface_hub.constants.HF_HUB_OFFLINE", True):
             self.assertEqual(st.main([str(self.song)]), st.NO_MODEL)
 
+    def test_a_disk_without_hard_links(self):
+        with mock.patch("os.link", side_effect=OSError(1, "not here")):
+            self.assertEqual(self.run_it("--only", "bass"), st.OK)
+        self.assertEqual(len(list((self.dir / "out").iterdir())), 2)
+
+    def test_none_is_left_when_one_fails(self):
+        real = st.place
+
+        def full(part, path):
+            if "vocals" in path.name:
+                raise OSError(28, "no space left")
+            real(part, path)
+
+        with mock.patch.object(st, "place", full):
+            self.assertEqual(self.run_it(), st.FAILED)
+        self.assertEqual(list((self.dir / "out").iterdir()), [])
+
     def test_no_song(self):
         self.assertEqual(st.main([str(self.dir / "none.wav")]), st.FAILED)
 

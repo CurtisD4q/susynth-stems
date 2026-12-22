@@ -70,7 +70,7 @@ def separate(model, song: Path, only: str | None = None, said=lambda done: None)
     with torch.no_grad():
         got = apply_model(model, ((mix - mean) / std)[None], device=device, shifts=0, split=True, callback=heard)[0]
     got = got.cpu() * std + mean
-    stems = dict(zip(model.sources, got))
+    stems = dict(zip(model.sources, got, strict=True))
     if only:
         stems = {only: stems[only], "no_" + only: mix - stems[only]}
     return stems, model.samplerate
@@ -78,19 +78,38 @@ def separate(model, song: Path, only: str | None = None, said=lambda done: None)
 
 def write(stems, rate: int, to: dict[str, Path]) -> None:
     """Writes the stems as 24-bit WAV files, all turned down alike if one
-    is too loud for it, so that together they are still the song. None is
-    written over a file, nor left half written."""
+    is too loud for it, so that together they are still the song. No file is
+    written over, and when one cannot be written none is left."""
     from demucs.audio import encode_wav
 
     peak = max(float(s.abs().max()) for s in stems.values())
     gain = min(1.0, 0.99 / peak) if peak > 0 else 1.0
-    for name, path in to.items():
-        part = path.with_name("." + path.name + ".part")
-        try:
-            encode_wav(stems[name] * gain, part, rate, bits_per_sample=24)
-            os.link(part, path)  # fails when the file is there
-        finally:
-            part.unlink(missing_ok=True)
+    made: list[Path] = []
+    try:
+        for name, path in to.items():
+            part = path.with_name("." + path.name + ".part")
+            try:
+                encode_wav(stems[name] * gain, part, rate, bits_per_sample=24)
+                place(part, path)
+                made.append(path)
+            finally:
+                part.unlink(missing_ok=True)
+    except BaseException:
+        for path in made:
+            path.unlink(missing_ok=True)
+        raise
+
+
+def place(part: Path, path: Path) -> None:
+    """Gives part the name path; FileExistsError when that is taken."""
+    try:
+        os.link(part, path)
+    except FileExistsError:
+        raise
+    except OSError:  # a disk without hard links (a USB stick, say)
+        with open(path, "xb"):  # the name is ours, or this fails
+            pass
+        os.replace(part, path)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,6 +155,9 @@ def main(argv: list[str] | None = None) -> int:
         stems, rate = separate(model, a.song, a.only, said)
         a.out.mkdir(parents=True, exist_ok=True)
         write(stems, rate, to)
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return fail("stopped: no stems were kept", 130)
     except Exception as e:
         print(file=sys.stderr)
         return fail(f"{a.song.name}: {e}")
