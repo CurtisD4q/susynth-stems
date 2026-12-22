@@ -44,6 +44,13 @@ them by name:
 The stems together are the song. They are 24-bit, at 44.1 kHz, and no file is written over. A
 song you split is still its maker's: ask before you release something made from it.
 
+## How well, and how fast
+
+A two-minute song took a minute and a half on two processor cores with no graphics card. Tried on
+one SuSynth beat (drums, a sliding 808, pads and piano) whose real parts were known, the drums
+and the melody parts came out clean above about 150 Hz. Below that the kick and the 808, which
+share the same notes, were partly mixed up. It has not been measured on singing.
+
 ## Tests
 
 ```
