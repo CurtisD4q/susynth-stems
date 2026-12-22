@@ -33,8 +33,8 @@ susynth-stems song.mp3 -o stems           into a folder
 susynth-stems song.mp3 --only vocals      song_vocals.wav, and song_no_vocals.wav
 ```
 
-From SuSynth, `susynth-glicol stems song.mp3` puts them in your samples folder, where a set plays
-them by name:
+From SuSynth, `susynth-glicol stems song.mp3` (or `Alt+T` in its editor) puts them in your samples
+folder, where a set plays them by name:
 
 ```
 // fit \song_drums 32 beats
