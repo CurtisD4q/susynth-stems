@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "susynth-stems"
+version = "0.1.0"
+description = "Splits a song into drums, bass, vocals and the rest, for SuSynth sets to play"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+  "demucs>=4.1,<5",
+  "numpy", # demucs 4.1 uses it and does not ask for it
+]
+
+[project.scripts]
+susynth-stems = "susynth_stems:main"
