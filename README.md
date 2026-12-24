@@ -1,7 +1,7 @@
 # susynth-stems
 
 Splits a song into its drums, bass, vocals and everything else, as WAV files. It is an optional
-add-on to [susynth-glicol](https://github.com/CurtisD4q/susynth-glicol), and works without it too.
+add-on to [susynth](https://github.com/CurtisD4q/susynth), and works without it too.
 
 The separating is done by [Demucs](https://github.com/adefossez/demucs) (MIT licence), on this
 computer: no song is sent anywhere.
@@ -11,7 +11,7 @@ computer: no song is sent anywhere.
 SuSynth asks about it when it is first installed, and later this adds it:
 
 ```
-susynth-glicol stems install
+susynth stems install
 ```
 
 By itself, with [uv](https://docs.astral.sh/uv/) (or `pipx install` in place of `uv tool install`):
@@ -33,7 +33,7 @@ susynth-stems song.mp3 -o stems           into a folder
 susynth-stems song.mp3 --only vocals      song_vocals.wav, and song_no_vocals.wav
 ```
 
-From SuSynth, `susynth-glicol stems song.mp3` (or `Alt+T` in its editor) puts them in your samples
+From SuSynth, `susynth stems song.mp3` (or `Alt+T` in its editor) puts them in your samples
 folder, where a set plays them by name:
 
 ```
