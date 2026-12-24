@@ -25,6 +25,10 @@ def untrained():
 
 class Stems(unittest.TestCase):
     def setUp(self):
+        # what unittest's enterContext does, which Python 3.10 lacks
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        self.enterContext = stack.enter_context
         self.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.song = self.dir / "My Song (live).wav"
         t = torch.arange(48000 * 6) / 48000
