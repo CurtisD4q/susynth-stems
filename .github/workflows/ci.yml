@@ -1,0 +1,36 @@
+name: ci
+
+# The tests, on every push and pull request, on the oldest and the newest
+# Python the add-on takes. PyTorch is the build for processors only (about
+# 200 MB to fetch, 1 GB installed): the tests use an untrained model, need no
+# graphics card and download no model.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+      - name: ffmpeg, which Demucs reads sound files with
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
+      - name: Install, with PyTorch for processors only
+        run: |
+          uv venv
+          uv pip install --torch-backend cpu .
+      - name: Tests
+        run: .venv/bin/python -m unittest discover -s tests -t .
