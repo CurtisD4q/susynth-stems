@@ -1,6 +1,6 @@
 """Splits a song into its drums, bass, vocals and the rest.
 
-An optional add-on to SuSynth (susynth-glicol stems SONG runs it), which
+An optional add-on to SuSynth (susynth stems SONG runs it), which
 also works by itself. The separating is Demucs's; what is here is the
 plain command around it. It downloads one thing, Demucs's model, and only
 when told to with --fetch.
